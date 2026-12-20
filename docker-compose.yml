@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # PostgreSQL with pgvector extension
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: salesmind_postgres
+    environment:
+      POSTGRES_DB: salesmind_db
+      POSTGRES_USER: salesmind_user
+      POSTGRES_PASSWORD: salesmind_password_2024
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - salesmind_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U salesmind_user -d salesmind_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # SalesMind Backend API (optional - uncomment to run backend in Docker too)
+  # backend:
+  #   build: .
+  #   container_name: salesmind_backend
+  #   environment:
+  #     - DATABASE_URL=postgresql+asyncpg://salesmind_user:salesmind_password_2024@postgres:5432/salesmind_db
+  #     - DATABASE_URL_SYNC=postgresql://salesmind_user:salesmind_password_2024@postgres:5432/salesmind_db
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - "8000:8000"
+  #   volumes:
+  #     - ./app:/app/app
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - salesmind_network
+  #   restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  salesmind_network:
+    driver: bridge

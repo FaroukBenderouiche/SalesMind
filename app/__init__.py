@@ -1,0 +1,1 @@
+"""SalesMind AI Backend Application"""

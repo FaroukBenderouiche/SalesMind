@@ -1,0 +1,35 @@
+# Web Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.17
+
+# Database & ORM
+sqlalchemy[asyncio]>=2.0.36
+asyncpg>=0.30.0
+psycopg>=3.2.0
+alembic>=1.14.0
+greenlet>=3.1.1
+
+# Vector Database
+pgvector>=0.3.6
+
+# AI & Embeddings
+openai>=1.57.0  # For Groq API (OpenAI-compatible)
+sentence-transformers>=3.3.1
+transformers>=4.47.0
+torch>=2.5.0
+
+# Environment & Configuration
+python-dotenv>=1.0.1
+pydantic>=2.10.3
+pydantic-settings>=2.7.0
+
+# Utilities
+httpx>=0.28.1
+tenacity>=9.0.0  # For retry logic
+python-json-logger>=3.2.1
+
+# Security
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+python-dateutil>=2.9.0

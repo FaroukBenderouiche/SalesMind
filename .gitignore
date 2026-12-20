@@ -1,0 +1,460 @@
+# SalesMind AI - Python Backend
+# .gitignore for FastAPI + PostgreSQL + Docker project
+
+# ============================================================================
+# PYTHON
+# ============================================================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# poetry
+poetry.lock
+
+# pdm
+.pdm.toml
+
+# PEP 582
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# ============================================================================
+# ENVIRONMENT VARIABLES & SECRETS
+# ============================================================================
+
+# Environment files (CRITICAL - Contains API keys!)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+.env.test
+
+# Keep example files (for documentation)
+!.env.example
+!.env.docker
+
+# Secrets
+secrets/
+*.key
+*.pem
+*.crt
+*.cer
+*.p12
+*.pfx
+
+# API Keys
+*_api_key*
+*_secret*
+credentials.json
+
+# ============================================================================
+# DATABASE
+# ============================================================================
+
+# PostgreSQL
+*.sql
+*.dump
+*.backup
+pgdata/
+postgres-data/
+
+# SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# Database backups
+backups/
+*.bak
+
+# Alembic (keep migrations, ignore temp files)
+alembic/versions/*.pyc
+alembic/__pycache__/
+
+# ============================================================================
+# DOCKER
+# ============================================================================
+
+# Docker volumes
+volumes/
+docker-volumes/
+
+# Docker Compose override (local dev customizations)
+docker-compose.override.yml
+
+# Docker build cache
+.dockerignore
+
+# ============================================================================
+# LOGS
+# ============================================================================
+
+# Log files
+logs/
+*.log
+*.log.*
+*.out
+
+# Application logs
+app.log
+error.log
+access.log
+debug.log
+
+# ============================================================================
+# IDE & EDITORS
+# ============================================================================
+
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+.history/
+*.code-workspace
+
+# JetBrains (PyCharm, IntelliJ)
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+Session.vim
+Sessionx.vim
+.netrwhist
+*~
+tags
+[._]*.un~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# Eclipse
+.metadata
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.settings/
+.loadpath
+.recommenders
+
+# ============================================================================
+# OPERATING SYSTEM
+# ============================================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ============================================================================
+# AI / ML MODELS
+# ============================================================================
+
+# Sentence Transformers cache
+.cache/
+sentence_transformers/
+
+# HuggingFace cache
+transformers/
+huggingface/
+
+# Model files (if large)
+*.bin
+*.pt
+*.pth
+*.h5
+*.onnx
+*.pb
+
+# Embedding cache
+embeddings_cache/
+
+# ============================================================================
+# TEMP FILES
+# ============================================================================
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+.tmp/
+.temp/
+
+# Test files
+test_output/
+test_results/
+
+# Upload/download folders
+uploads/
+downloads/
+
+# ============================================================================
+# PROJECT SPECIFIC
+# ============================================================================
+
+# Verification scripts (optional - remove if you want to keep)
+verify_*.py
+
+# Test API scripts
+test-api.ps1
+
+# Local configuration
+local_config.py
+local_settings.py
+
+# Data files (CSV, JSON backups)
+data/
+*.csv
+*.xlsx
+*.json.backup
+
+# Documentation builds
+docs/build/
+
+# Coverage reports
+.coverage
+htmlcov/
+
+# Performance profiling
+*.prof
+*.lprof
+
+# ============================================================================
+# DEPLOYMENT
+# ============================================================================
+
+# Production configs (use env vars instead)
+config.production.py
+
+# SSL certificates (use secrets manager)
+ssl/
+certs/
+
+# Deployment scripts with secrets
+deploy_prod.sh
+deploy.sh
+
+# ============================================================================
+# MISC
+# ============================================================================
+
+# Node modules (if using any JS tools)
+node_modules/
+package-lock.json
+
+# Yarn
+yarn.lock
+.yarn/
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# Backups
+*.backup
+*.old
+
+# IDE generated
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+.pydevproject
+
+# TypeScript (if applicable)
+*.tsbuildinfo
+
+# Local History (VS Code extension)
+.history/
+
+# End of .gitignore
