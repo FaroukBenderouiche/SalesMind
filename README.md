@@ -284,3 +284,5 @@ SalesMind/
 - pgvector: https://github.com/pgvector/pgvector
 - FastAPI: https://fastapi.tiangolo.com/
 - xAI Console: https://console.x.ai/
+
+# SalesMind
