@@ -1,5 +1,6 @@
 """Document model for storing business documents with vector embeddings"""
 from sqlalchemy import Column, Integer, String, Text, DateTime, Boolean
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
 from pgvector.sqlalchemy import Vector
 from app.database import Base
@@ -22,7 +23,10 @@ class Document(Base):
     # Vector embedding for semantic search
     embedding = Column(Vector(settings.embedding_dimension), nullable=True)
     
-    # Metadata
+    # Additional metadata (product details, pricing, etc.)
+    metadata = Column(JSONB, nullable=True)
+    
+    # Status and timestamps
     is_active = Column(Boolean, default=True, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
