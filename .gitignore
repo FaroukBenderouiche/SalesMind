@@ -192,6 +192,10 @@ postgres-data/
 backups/
 *.bak
 
+# Database setup files (local only)
+init-db.sql
+DATABASE_SETUP.md
+
 # Alembic (keep migrations, ignore temp files)
 alembic/versions/*.pyc
 alembic/__pycache__/
@@ -204,7 +208,9 @@ alembic/__pycache__/
 volumes/
 docker-volumes/
 
-# Docker Compose override (local dev customizations)
+# Docker files (keep docker-compose.yml for project setup, ignore local overrides)
+Dockerfile
+docker-compose.yml
 docker-compose.override.yml
 
 # Docker build cache
@@ -403,6 +409,11 @@ RAG_SYSTEM_DOCUMENTATION.md
 # Ignore all markdown files except README.md
 *.md
 !README.md
+!scripts/README.md
+
+# Local documentation (not for git)
+DOCKER_SETUP.md
+RAG_SYSTEM_DOCUMENTATION.md
 
 # Coverage reports
 .coverage
