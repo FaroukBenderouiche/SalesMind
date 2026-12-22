@@ -43,6 +43,7 @@ class GroqService:
         query: str,
         context: str,
         conversation_history: Optional[List[Dict[str, str]]] = None,
+        dataset_name: Optional[str] = None,
     ) -> str:
         """Generate sales-focused response with RAG context"""
         
@@ -50,6 +51,16 @@ class GroqService:
 You have access to company documents, product information, and past conversations.
 Provide helpful, accurate, and actionable sales advice based on the context provided.
 Be professional, concise, and focus on helping the sales team succeed."""
+        
+        # Add dataset restriction to system prompt if specified
+        if dataset_name:
+            dataset_descriptions = {
+                "fashion_boutique_dataset.csv": "fashion boutique products (clothing, accessories, seasonal items)",
+                "products.csv": "general products catalog",
+                "nike_data_2022_09.csv": "Nike products (footwear, apparel, equipment)"
+            }
+            dataset_desc = dataset_descriptions.get(dataset_name, dataset_name)
+            system_prompt += f"\n\nIMPORTANT: You are currently restricted to answering questions ONLY about {dataset_desc}. Do not provide information about other datasets or product categories."
         
         messages = [
             {"role": "system", "content": system_prompt}

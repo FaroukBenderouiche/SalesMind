@@ -26,6 +26,7 @@ class ChatRequest(BaseModel):
     team_id: str = Field(..., description="Team identifier")
     conversation_id: Optional[int] = Field(None, description="Existing conversation ID")
     conversation_history: Optional[List[ChatMessage]] = Field(None, description="Recent conversation history")
+    dataset_filter: Optional[str] = Field(None, description="Dataset filter (fashion_boutique_dataset.csv, products.csv, nike_data_2022_09.csv)")
 
 
 class ChatResponse(BaseModel):
@@ -78,6 +79,7 @@ async def chat(
             query=request.query,
             team_id=request.team_id,
             conversation_history=history,
+            dataset_filter=request.dataset_filter,
         )
         
         # Store user message

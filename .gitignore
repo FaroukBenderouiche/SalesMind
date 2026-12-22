@@ -397,6 +397,13 @@ data/
 # Documentation builds
 docs/build/
 
+# RAG System Documentation (local only - not for git)
+RAG_SYSTEM_DOCUMENTATION.md
+
+# Ignore all markdown files except README.md
+*.md
+!README.md
+
 # Coverage reports
 .coverage
 htmlcov/

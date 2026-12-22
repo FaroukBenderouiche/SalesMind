@@ -24,19 +24,29 @@ class RAGPipeline:
         query: str,
         top_k: int = 5,
         similarity_threshold: float = 0.3,
+        dataset_filter: str = None,
     ) -> List[Tuple[Document, float]]:
         """Search for relevant documents using vector similarity"""
         
         # Generate query embedding
         query_embedding = self.embedding_service.encode(query)
         
+        # Build where clause
+        where_conditions = [
+            Document.is_active == True,
+            Document.embedding.isnot(None)
+        ]
+        
+        # Add dataset filter if specified
+        if dataset_filter:
+            where_conditions.append(Document.source == dataset_filter)
+        
         # Perform vector similarity search
         stmt = select(
             Document,
             Document.embedding.cosine_distance(query_embedding).label("distance")
         ).where(
-            Document.is_active == True,
-            Document.embedding.isnot(None)
+            *where_conditions
         ).order_by(
             "distance"
         ).limit(top_k)
@@ -118,11 +128,12 @@ class RAGPipeline:
         query: str,
         team_id: str,
         conversation_history: List[Dict[str, str]] = None,
+        dataset_filter: str = None,
     ) -> Dict[str, any]:
         """Full RAG pipeline: retrieve context and generate answer"""
         
         # Search for relevant documents
-        documents = await self.search_documents(db, query)
+        documents = await self.search_documents(db, query, dataset_filter=dataset_filter)
         
         # Search for relevant past messages
         messages = await self.search_messages(db, query, team_id)
@@ -135,6 +146,7 @@ class RAGPipeline:
             query=query,
             context=context,
             conversation_history=conversation_history,
+            dataset_name=dataset_filter,
         )
         
         return {

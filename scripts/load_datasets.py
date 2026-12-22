@@ -47,6 +47,7 @@ DATASETS_DIR = PROJECT_ROOT / "Datasets"
 CSV_FILES = {
     "products": DATASETS_DIR / "products.csv",
     "nike": DATASETS_DIR / "nike_data_2022_09.csv",
+    "fashion": DATASETS_DIR / "fashion_boutique_dataset.csv",
     "test_queries": DATASETS_DIR / "test_queries.csv",
 }
 
@@ -66,6 +67,7 @@ class DataLoader:
         self.stats = {
             "products": {"loaded": 0, "skipped": 0, "errors": 0},
             "nike": {"loaded": 0, "skipped": 0, "errors": 0},
+            "fashion": {"loaded": 0, "skipped": 0, "errors": 0},
             "total": {"loaded": 0, "skipped": 0, "errors": 0}
         }
         self.start_time = None
@@ -190,15 +192,79 @@ class DataLoader:
             }
         }
     
+    def prepare_fashion_document(self, row: pd.Series) -> Dict[str, Any]:
+        """
+        Convert fashion_boutique_dataset.csv row to Document format
+        
+        CSV columns: product_id, category, brand, season, size, color, 
+                     original_price, markdown_percentage, current_price, 
+                     purchase_date, stock_quantity, customer_rating, 
+                     is_returned, return_reason
+        
+        Args:
+            row: Pandas Series with fashion product data
+            
+        Returns:
+            Dictionary with document data ready for database insertion
+        """
+        # Build natural language content for embedding (improves semantic search)
+        content = (
+            f"{row['color']} {row['brand']} {row['category']}, "
+            f"size {row['size']}, {row['season']} season, "
+            f"${row['current_price']:.2f}, rated {row['customer_rating']}/5."
+        )
+        
+        # Also include markdown info if applicable
+        if pd.notna(row['markdown_percentage']) and float(row['markdown_percentage']) > 0:
+            content += f" On sale: {row['markdown_percentage']*100:.0f}% off (was ${row['original_price']:.2f})."
+        
+        # Include stock info
+        if pd.notna(row['stock_quantity']):
+            content += f" Stock: {int(row['stock_quantity'])} units."
+        
+        # Include return info if returned
+        if pd.notna(row['is_returned']) and str(row['is_returned']).lower() == 'true':
+            content += f" Note: This item was returned. Reason: {row['return_reason']}."
+        
+        # Handle NaN values for JSON serialization
+        def clean_val(val):
+            """Convert NaN to None for JSON serialization"""
+            if pd.isna(val):
+                return None
+            return val
+        
+        return {
+            "title": f"{row['brand']} {row['category']} ({row['color']}, {clean_val(row['size']) or 'N/A'})",
+            "content": content,
+            "document_type": "fashion_product",
+            "source": "fashion_boutique_dataset.csv",
+            "metadata": {
+                "product_id": row['product_id'],
+                "category": row['category'],
+                "brand": row['brand'],
+                "season": row['season'],
+                "size": clean_val(row['size']),
+                "color": row['color'],
+                "original_price": float(row['original_price']) if pd.notna(row['original_price']) else None,
+                "markdown_percentage": float(row['markdown_percentage']) if pd.notna(row['markdown_percentage']) else None,
+                "current_price": float(row['current_price']) if pd.notna(row['current_price']) else None,
+                "purchase_date": clean_val(row['purchase_date']),
+                "stock_quantity": int(row['stock_quantity']) if pd.notna(row['stock_quantity']) else None,
+                "customer_rating": float(row['customer_rating']) if pd.notna(row['customer_rating']) else None,
+                "is_returned": str(row['is_returned']).lower() == 'true' if pd.notna(row['is_returned']) else None,
+                "return_reason": clean_val(row['return_reason']),
+            }
+        }
+    
     async def load_products_csv(self, db):
         """Load products.csv into database"""
         csv_path = CSV_FILES["products"]
         
         if not csv_path.exists():
-            print(f"❌ File not found: {csv_path}")
+            print(f"[ERR] File not found: {csv_path}")
             return
         
-        print(f"\n📦 Loading {csv_path.name}...")
+        print(f"\n[PACKAGE] Loading {csv_path.name}...")
         
         # Read CSV
         df = pd.read_csv(csv_path)
@@ -226,11 +292,11 @@ class DataLoader:
                 
                 if existing:
                     self.stats["products"]["skipped"] += 1
-                    print(f"   ⏭️  [{idx+1}/{len(df)}] Skipped (exists): {doc_data['title']}")
+                    print(f"   [SKIP] [{idx+1}/{len(df)}] Skipped (exists): {doc_data['title']}")
                     continue
                 
                 # Generate embedding
-                print(f"   🔄 [{idx+1}/{len(df)}] Generating embedding for: {doc_data['title'][:60]}...")
+                print(f"   [EMBED] [{idx+1}/{len(df)}] Generating embedding for: {doc_data['title'][:60]}...")
                 embedding = self.embedding_service.encode(doc_data["content"])
                 
                 # Create document
@@ -248,25 +314,25 @@ class DataLoader:
                 await db.commit()
                 
                 self.stats["products"]["loaded"] += 1
-                print(f"   ✅ [{idx+1}/{len(df)}] Loaded: {doc_data['title']}")
+                print(f"   [OK] [{idx+1}/{len(df)}] Loaded: {doc_data['title']}")
                 
             except Exception as e:
                 self.stats["products"]["errors"] += 1
-                print(f"   ❌ [{idx+1}/{len(df)}] Error on row {idx}: {str(e)[:100]}")
+                print(f"   [ERR] [{idx+1}/{len(df)}] Error on row {idx}: {str(e)[:100]}")
                 await db.rollback()
                 continue
         
-        print(f"   ✓ Finished loading products.csv")
+        print(f"   [OK] Finished loading products.csv")
     
     async def load_nike_csv(self, db):
         """Load nike_data_2022_09.csv into database"""
         csv_path = CSV_FILES["nike"]
         
         if not csv_path.exists():
-            print(f"❌ File not found: {csv_path}")
+            print(f"[ERR] File not found: {csv_path}")
             return
         
-        print(f"\n👟 Loading {csv_path.name}...")
+        print(f"\n[SHOE] Loading {csv_path.name}...")
         
         # Read CSV
         df = pd.read_csv(csv_path)
@@ -294,11 +360,11 @@ class DataLoader:
                     
                     if existing:
                         self.stats["nike"]["skipped"] += 1
-                        print(f"   ⏭️  [{idx+1}/{len(df)}] Skipped (exists): {doc_data['title'][:50]}...")
+                        print(f"   [SKIP]  [{idx+1}/{len(df)}] Skipped (exists): {doc_data['title'][:50]}...")
                         continue
                 
                 # Generate embedding
-                print(f"   🔄 [{idx+1}/{len(df)}] Generating embedding for: {doc_data['title'][:60]}...")
+                print(f"   [EMBED] [{idx+1}/{len(df)}] Generating embedding for: {doc_data['title'][:60]}...")
                 embedding = self.embedding_service.encode(doc_data["content"])
                 
                 # Create document
@@ -316,41 +382,111 @@ class DataLoader:
                 await db.commit()
                 
                 self.stats["nike"]["loaded"] += 1
-                print(f"   ✅ [{idx+1}/{len(df)}] Loaded: {doc_data['title'][:50]}...")
+                print(f"   [OK] [{idx+1}/{len(df)}] Loaded: {doc_data['title'][:50]}...")
                 
             except Exception as e:
                 self.stats["nike"]["errors"] += 1
-                print(f"   ❌ [{idx+1}/{len(df)}] Error on row {idx}: {str(e)[:100]}")
+                print(f"   [ERR] [{idx+1}/{len(df)}] Error on row {idx}: {str(e)[:100]}")
                 await db.rollback()
                 continue
         
-        print(f"   ✓ Finished loading Nike products")
+        print(f"   [OK] Finished loading Nike products")
+    
+    async def load_fashion_csv(self, db):
+        """Load fashion_boutique_dataset.csv into database"""
+        csv_path = CSV_FILES["fashion"]
+        
+        if not csv_path.exists():
+            print(f"[ERR] File not found: {csv_path}")
+            return
+        
+        print(f"\n[DRESS] Loading {csv_path.name}...")
+        
+        # Read CSV
+        df = pd.read_csv(csv_path)
+        total_rows = len(df)
+        print(f"   Found {total_rows} fashion products")
+        
+        # Apply limit if specified
+        if self.limit:
+            df = df.head(self.limit)
+            print(f"   Limiting to first {self.limit} fashion products")
+        
+        # Process each row
+        for idx, row in df.iterrows():
+            try:
+                # Prepare document data
+                doc_data = self.prepare_fashion_document(row)
+                
+                # Check if already exists (by product_id)
+                stmt = select(Document).where(
+                    Document.metadata['product_id'].astext == str(row['product_id'])
+                )
+                result = await db.execute(stmt)
+                existing = result.scalar_one_or_none()
+                
+                if existing:
+                    self.stats["fashion"]["skipped"] += 1
+                    print(f"   [SKIP]  [{idx+1}/{len(df)}] Skipped (exists): {doc_data['title'][:50]}...")
+                    continue
+                
+                # Generate embedding
+                print(f"   [EMBED] [{idx+1}/{len(df)}] Generating embedding for: {doc_data['title'][:60]}...")
+                embedding = self.embedding_service.encode(doc_data["content"])
+                
+                # Create document
+                document = Document(
+                    title=doc_data["title"],
+                    content=doc_data["content"],
+                    document_type=doc_data["document_type"],
+                    source=doc_data["source"],
+                    embedding=embedding,
+                    metadata=doc_data["metadata"],
+                    is_active=True
+                )
+                
+                db.add(document)
+                await db.commit()
+                
+                self.stats["fashion"]["loaded"] += 1
+                print(f"   [OK] [{idx+1}/{len(df)}] Loaded: {doc_data['title'][:50]}...")
+                
+            except Exception as e:
+                self.stats["fashion"]["errors"] += 1
+                print(f"   [ERR] [{idx+1}/{len(df)}] Error on row {idx}: {str(e)[:100]}")
+                await db.rollback()
+                continue
+        
+        print(f"   [OK] Finished loading fashion products")
     
     async def load_all(self):
         """Load all datasets"""
         self.start_time = datetime.now()
         
         print("=" * 70)
-        print("🚀 SalesMind AI - Data Loader")
+        print("[START] SalesMind AI - Data Loader")
         print("=" * 70)
         print(f"Started at: {self.start_time.strftime('%Y-%m-%d %H:%M:%S')}")
         
         if self.limit:
-            print(f"⚠️  Limit mode: Loading max {self.limit} records per CSV")
+            print(f"[LIMIT] Limit mode: Loading max {self.limit} records per CSV")
         
         print("\nInitializing database connection...")
         
         # Initialize database
         await init_db()
-        print("✓ Database connection established")
+        print("[OK] Database connection established")
         
         # Create session
         async with AsyncSessionLocal() as db:
             # Load products.csv
             await self.load_products_csv(db)
             
-            # Load Nike data (commented out - only loading products.csv)
-            # await self.load_nike_csv(db)
+            # Load fashion data
+            await self.load_fashion_csv(db)
+            
+            # Load Nike data
+            await self.load_nike_csv(db)
         
         # Print statistics
         self.print_stats()
@@ -361,29 +497,34 @@ class DataLoader:
         duration = (end_time - self.start_time).total_seconds()
         
         print("\n" + "=" * 70)
-        print("📊 LOADING STATISTICS")
+        print("[STATS] LOADING STATISTICS")
         print("=" * 70)
         
-        total_loaded = self.stats["products"]["loaded"] + self.stats["nike"]["loaded"]
-        total_skipped = self.stats["products"]["skipped"] + self.stats["nike"]["skipped"]
-        total_errors = self.stats["products"]["errors"] + self.stats["nike"]["errors"]
+        total_loaded = self.stats["products"]["loaded"] + self.stats["nike"]["loaded"] + self.stats["fashion"]["loaded"]
+        total_skipped = self.stats["products"]["skipped"] + self.stats["nike"]["skipped"] + self.stats["fashion"]["skipped"]
+        total_errors = self.stats["products"]["errors"] + self.stats["nike"]["errors"] + self.stats["fashion"]["errors"]
         
-        print(f"\n📦 Products CSV (products.csv):")
-        print(f"   ✅ Loaded:  {self.stats['products']['loaded']}")
-        print(f"   ⏭️  Skipped: {self.stats['products']['skipped']}")
-        print(f"   ❌ Errors:  {self.stats['products']['errors']}")
+        print(f"\n[PRODUCTS] Products CSV (products.csv):")
+        print(f"   [OK] Loaded:  {self.stats['products']['loaded']}")
+        print(f"   [SKIP] Skipped: {self.stats['products']['skipped']}")
+        print(f"   [ERR] Errors:  {self.stats['products']['errors']}")
         
-        print(f"\n👟 Nike Products CSV (nike_data_2022_09.csv):")
-        print(f"   ✅ Loaded:  {self.stats['nike']['loaded']}")
-        print(f"   ⏭️  Skipped: {self.stats['nike']['skipped']}")
-        print(f"   ❌ Errors:  {self.stats['nike']['errors']}")
+        print(f"\n[FASHION] Fashion Boutique CSV (fashion_boutique_dataset.csv):")
+        print(f"   [OK] Loaded:  {self.stats['fashion']['loaded']}")
+        print(f"   [SKIP] Skipped: {self.stats['fashion']['skipped']}")
+        print(f"   [ERR] Errors:  {self.stats['fashion']['errors']}")
         
-        print(f"\n📈 TOTALS:")
-        print(f"   ✅ Total Loaded:  {total_loaded}")
-        print(f"   ⏭️  Total Skipped: {total_skipped}")
-        print(f"   ❌ Total Errors:  {total_errors}")
+        print(f"\n[NIKE] Nike Products CSV (nike_data_2022_09.csv):")
+        print(f"   [OK] Loaded:  {self.stats['nike']['loaded']}")
+        print(f"   [SKIP] Skipped: {self.stats['nike']['skipped']}")
+        print(f"   [ERR] Errors:  {self.stats['nike']['errors']}")
         
-        print(f"\n⏱️  PERFORMANCE:")
+        print(f"\n[TOTALS]")
+        print(f"   [OK] Total Loaded:  {total_loaded}")
+        print(f"   [SKIP] Total Skipped: {total_skipped}")
+        print(f"   [ERR] Total Errors:  {total_errors}")
+        
+        print(f"\n[PERF] PERFORMANCE:")
         print(f"   Duration: {duration:.2f} seconds")
         if total_loaded > 0:
             print(f"   Average: {duration/total_loaded:.2f} seconds per document")
@@ -392,11 +533,11 @@ class DataLoader:
         print("=" * 70)
         
         if total_errors > 0:
-            print("⚠️  Warning: Some records failed to load. Check errors above.")
+            print("[WARN] Warning: Some records failed to load. Check errors above.")
         elif total_loaded == 0 and total_skipped > 0:
-            print("ℹ️  All records already exist in database (no new data loaded).")
+            print("[INFO] All records already exist in database (no new data loaded).")
         else:
-            print("✅ Data loading completed successfully!")
+            print("[OK] Data loading completed successfully!")
         
         print("=" * 70)
 
@@ -427,8 +568,8 @@ if __name__ == "__main__":
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
-        print("\n\n⚠️  Loading interrupted by user")
+        print("\n\n[WARN] Loading interrupted by user")
         sys.exit(1)
     except Exception as e:
-        print(f"\n\n❌ Fatal error: {e}")
+        print(f"\n\n[FATAL] Fatal error: {e}")
         sys.exit(1)
