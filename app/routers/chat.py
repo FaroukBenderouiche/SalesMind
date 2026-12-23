@@ -27,6 +27,7 @@ class ChatRequest(BaseModel):
     conversation_id: Optional[int] = Field(None, description="Existing conversation ID")
     conversation_history: Optional[List[ChatMessage]] = Field(None, description="Recent conversation history")
     dataset_filter: Optional[str] = Field(None, description="Dataset filter (fashion_boutique_dataset.csv, products.csv, nike_data_2022_09.csv)")
+    crag_enabled: bool = Field(False, description="Enable Corrective RAG (CRAG) evaluation and rewrite")
 
 
 class ChatResponse(BaseModel):
@@ -35,6 +36,7 @@ class ChatResponse(BaseModel):
     conversation_id: int
     message_id: int
     sources: dict
+    metadata: Optional[dict] = None
 
 
 @router.post("/", response_model=ChatResponse)
@@ -80,6 +82,8 @@ async def chat(
             team_id=request.team_id,
             conversation_history=history,
             dataset_filter=request.dataset_filter,
+            crag_enabled=request.crag_enabled,
+            crag_shadow_mode=True,  # Default to shadow mode for safety
         )
         
         # Store user message
@@ -117,6 +121,7 @@ async def chat(
             conversation_id=conversation.id,
             message_id=ai_message.id,
             sources=result["sources"],
+            metadata=result.get("metadata"),
         )
         
     except Exception as e:
